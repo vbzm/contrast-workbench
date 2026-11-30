@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>对比度工作台</title>
+  <style>
+    :root {
+      font-family: Inter, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #1f2e2a;
+      background: #f7f8f5;
+      --border: #d5ddd6;
+      --muted: #4b5d55;
+      --accent: #165448;
+      --paper: #ffffff;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button, input, a { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid #197a69; outline-offset: 3px; }
+    .frame { width: min(100% - 48px, 1096px); margin-inline: auto; }
+    header { background: var(--paper); border-bottom: 1px solid var(--border); }
+    header .frame { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark { width: 26px; height: 26px; border: 1px solid var(--accent); border-radius: 6px; flex: none; background: linear-gradient(125deg, #16473e 50%, #d6eee2 50%); }
+    h1, h2, p, figure { margin: 0; }
+    h1 { font-size: 21px; line-height: 1.45; }
+    h2 { font-size: 16px; line-height: 1.5; }
+    .standard { font: 600 13px/1.4 "IBM Plex Mono", Consolas, monospace; color: var(--accent); white-space: nowrap; text-underline-offset: 4px; }
+    main { padding-block: 28px 33px; }
+    .workspace { display: grid; grid-template-columns: minmax(270px, .82fr) minmax(0, 1.48fr); gap: 28px; }
+    .controls { padding: 21px; background: var(--paper); border: 1px solid var(--border); border-radius: 8px; }
+    .controls h2 { margin-bottom: 14px; }
+    .color-field + .color-field { margin-top: 12px; }
+    .field-label { display: inline-block; margin-bottom: 7px; font-size: 13px; font-weight: 650; }
+    .color-entry { display: flex; align-items: center; gap: 9px; }
+    .color-entry input { height: 44px; border: 1px solid var(--border); border-radius: 6px; background: #fbfcfa; }
+    input[type="color"] { flex: 0 0 48px; width: 48px; padding: 4px; cursor: pointer; }
+    input[type="text"] { min-width: 0; width: 100%; padding: 0 10px; color: inherit; font: 600 15px/1 "IBM Plex Mono", Consolas, monospace; }
+    input[aria-invalid="true"] { border-color: #a43b28; }
+    .field-error { color: #8a3021; font-size: 12px; line-height: 1.5; margin-top: 6px; }
+    .actions, .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions { margin-top: 15px; }
+    .button { min-height: 40px; padding: 6px 11px; color: var(--accent); background: var(--paper); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-weight: 650; }
+    .button:hover { background: #e8f3eb; }
+    .button[aria-pressed="true"], .button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .button[aria-pressed="true"]:hover, .button.primary:hover { background: #0d4339; }
+    .button:disabled, .button:disabled:hover { color: var(--muted); background: #eef1ed; border-color: var(--border); cursor: default; }
+    .presets { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .status { min-height: 17px; margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .preview { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--paper); }
+    .preview figcaption { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 14px; padding: 13px 20px; }
+    .preview figcaption p { color: var(--muted); font: 500 13px/1.5 "IBM Plex Mono", Consolas, monospace; }
+    .sample { flex: 1; color: var(--foreground, #245d66); background: var(--background, #ddf5ea); min-height: 276px; display: grid; align-content: center; gap: 16px; padding: 32px 38px; }
+    .sample-title { font-size: 36px; font-weight: 750; line-height: 1.2; }
+    .sample-text { max-width: 33ch; font-size: 15px; line-height: 1.75; }
+    .sample-caption { width: fit-content; border-top: 1px solid currentColor; padding-top: 7px; font-size: 12px; line-height: 1.6; }
+    .results { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .results-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 15px; margin-bottom: 12px; }
+    .ratio { display: inline-flex; align-items: baseline; gap: 3px; color: var(--accent); white-space: nowrap; font-family: "IBM Plex Mono", Consolas, monospace; }
+    .ratio strong { font-size: 36px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .ratio span { font-size: 17px; font-weight: 600; }
+    .checks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .check { background: var(--paper); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: grid; gap: 6px; }
+    .check-name { font-size: 14px; font-weight: 700; }
+    .check-threshold { color: var(--muted); font-size: 12px; }
+    .check-state { font-size: 13px; font-weight: 700; }
+    .check-state[data-pass="true"] { color: #165448; }
+    .check-state[data-pass="false"] { color: #8a3021; }
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: 1fr; gap: 16px; }
+      .frame { width: min(100% - 32px, 1096px); }
+      main { padding-top: 22px; }
+    }
+    @media (max-width: 520px) {
+      header .frame { min-height: 60px; }
+      h1 { font-size: 18px; }
+      .controls { padding: 16px; }
+      .sample { min-height: 212px; padding: 27px 23px; }
+      .sample-title { font-size: 30px; }
+      .preview figcaption { padding-inline: 15px; }
+      .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ratio strong { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="frame">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>对比度工作台</h1></div>
+      <a class="standard" href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG 2.2</a>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="workspace">
+      <section class="controls" aria-labelledby="controls-heading">
+        <h2 id="controls-heading">颜色设置</h2>
+        <div class="color-field">
+          <label class="field-label" for="foreground-hex">文字色</label>
+          <div class="color-entry">
+            <input id="foreground-picker" type="color" value="#245d66" aria-label="选择文字色">
+            <input id="foreground-hex" type="text" value="#245D66" maxlength="12" spellcheck="false" autocomplete="off" aria-describedby="foreground-error">
+          </div>
+          <p id="foreground-error" class="field-error" hidden>请输入 3 位或 6 位十六进制色值。</p>
+        </div>
+        <div class="color-field">
+          <label class="field-label" for="background-hex">背景色</label>
+          <div class="color-entry">
+            <input id="background-picker" type="color" value="#ddf5ea" aria-label="选择背景色">
+            <input id="background-hex" type="text" value="#DDF5EA" maxlength="12" spellcheck="false" autocomplete="off" aria-describedby="background-error">
+          </div>
+          <p id="background-error" class="field-error" hidden>请输入 3 位或 6 位十六进制色值。</p>
+        </div>
+        <div class="actions">
+          <button id="swap" class="button" type="button"><span aria-hidden="true">⇅</span> 交换颜色</button>
+          <button id="copy" class="button primary" type="button">复制 CSS</button>
+        </div>
+        <div class="presets" role="group" aria-label="配色预设">
+          <button class="button" data-foreground="#245D66" data-background="#DDF5EA" aria-pressed="true" type="button">薄荷</button>
+          <button class="button" data-foreground="#F4E7C6" data-background="#22243C" aria-pressed="false" type="button">夜间</button>
+          <button class="button" data-foreground="#747B86" data-background="#F4F7FA" aria-pressed="false" type="button">浅灰</button>
+        </div>
+        <p class="status" id="copy-status" role="status"></p>
+      </section>
+
+      <figure class="preview">
+        <figcaption><h2>文字预览</h2><p id="preview-values">#245D66 / #DDF5EA</p></figcaption>
+        <div class="sample" id="sample">
+          <p class="sample-title">把字看清楚</p>
+          <p class="sample-text">清晨的空气带着一点凉意。打开窗，让光线慢慢落到桌面上。记录今天想做的第一件事。</p>
+          <p class="sample-caption">示例说明 · 12 px</p>
+        </div>
+      </figure>
+    </div>
+
+    <section class="results" aria-labelledby="results-heading">
+      <div class="results-heading">
+        <h2 id="results-heading">对比度结果</h2>
+        <p class="ratio" aria-label="对比度" aria-live="polite"><strong id="ratio">–</strong><span aria-hidden="true">: 1</span></p>
+      </div>
+      <ul class="checks" role="list">
+        <li class="check"><span class="check-name">普通文本 AA</span><span class="check-threshold">至少 4.5 : 1</span><span class="check-state" data-min="4.5"></span></li>
+        <li class="check"><span class="check-name">普通文本 AAA</span><span class="check-threshold">至少 7 : 1</span><span class="check-state" data-min="7"></span></li>
+        <li class="check"><span class="check-name">大文本 AA</span><span class="check-threshold">至少 3 : 1</span><span class="check-state" data-min="3"></span></li>
+        <li class="check"><span class="check-name">大文本 AAA</span><span class="check-threshold">至少 4.5 : 1</span><span class="check-state" data-min="4.5"></span></li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    "use strict";
+
+    const fields = Object.fromEntries(["foreground", "background"].map(name => [name, {
+      hex: document.getElementById(`${name}-hex`),
+      picker: document.getElementById(`${name}-picker`),
+      error: document.getElementById(`${name}-error`),
+    }]));
+    const presets = [...document.querySelectorAll(".presets button")];
+    const checks = [...document.querySelectorAll(".check-state")];
+    const sample = document.getElementById("sample");
+    const previewValues = document.getElementById("preview-values");
+    const ratioDisplay = document.getElementById("ratio");
+    const copyButton = document.getElementById("copy");
+    const copyStatus = document.getElementById("copy-status");
+
+    function normalizeHex(value) {
+      const hex = value.trim().replace(/^#/, "");
+      if (!/^(?:[\dA-Fa-f]{3}|[\dA-Fa-f]{6})$/.test(hex)) return null;
+      const expanded = hex.length === 3 ? Array.from(hex, digit => digit.repeat(2)).join("") : hex;
+      return `#${expanded.toUpperCase()}`;
+    }
+
+    function luminance(hex) {
+      // WCAG 的计算先把 sRGB 分量转换到线性空间。
+      const linear = offset => {
+        const channel = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * linear(1) + 0.7152 * linear(3) + 0.0722 * linear(5);
+    }
+
+    function contrastRatio(foreground, background) {
+      const a = luminance(foreground);
+      const b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }
+
+    function render() {
+      const foreground = fields.foreground.picker.value.toUpperCase();
+      const background = fields.background.picker.value.toUpperCase();
+      sample.style.setProperty("--foreground", foreground);
+      sample.style.setProperty("--background", background);
+      previewValues.textContent = `${foreground} / ${background}`;
+
+      const ratio = contrastRatio(foreground, background);
+      // 展示值向下取两位，达标判断使用原值，避免 4.499 被显示为 4.50。
+      ratioDisplay.textContent = (Math.floor(ratio * 100) / 100).toFixed(2);
+      ratioDisplay.parentElement.setAttribute("aria-label", `对比度 ${ratioDisplay.textContent} 比 1`);
+      for (const check of checks) {
+        const passed = ratio >= Number(check.dataset.min);
+        check.dataset.pass = String(passed);
+        check.textContent = passed ? "通过" : "未通过";
+      }
+      for (const preset of presets) {
+        const selected = foreground === preset.dataset.foreground && background === preset.dataset.background;
+        preset.setAttribute("aria-pressed", String(selected));
+      }
+      copyButton.disabled = Object.values(fields).some(field => field.hex.getAttribute("aria-invalid") === "true");
+      copyStatus.textContent = "";
+    }
+
+    function showValidity(field, valid) {
+      field.hex.setAttribute("aria-invalid", String(!valid));
+      field.error.hidden = valid;
+    }
+
+    function setColor(field, color) {
+      field.hex.value = color;
+      field.picker.value = color;
+      showValidity(field, true);
+    }
+
+    for (const field of Object.values(fields)) {
+      field.hex.addEventListener("input", () => {
+        const hex = normalizeHex(field.hex.value);
+        if (hex) field.picker.value = hex;
+        showValidity(field, Boolean(hex));
+        render();
+      });
+      field.hex.addEventListener("blur", () => {
+        const hex = normalizeHex(field.hex.value);
+        if (hex) field.hex.value = hex;
+      });
+      field.picker.addEventListener("input", () => {
+        setColor(field, field.picker.value.toUpperCase());
+        render();
+      });
+    }
+
+    for (const preset of presets) {
+      preset.addEventListener("click", () => {
+        setColor(fields.foreground, preset.dataset.foreground);
+        setColor(fields.background, preset.dataset.background);
+        render();
+      });
+    }
+    document.getElementById("swap").addEventListener("click", () => {
+      const previousForeground = fields.foreground.picker.value.toUpperCase();
+      setColor(fields.foreground, fields.background.picker.value.toUpperCase());
+      setColor(fields.background, previousForeground);
+      render();
+    });
+
+    copyButton.addEventListener("click", async () => {
+      const foreground = fields.foreground.picker.value.toUpperCase();
+      const background = fields.background.picker.value.toUpperCase();
+      const css = `color: ${foreground};\nbackground-color: ${background};`;
+      try {
+        await navigator.clipboard.writeText(css);
+        copyStatus.textContent = "已复制 CSS";
+      } catch {
+        // 文件直接打开或剪贴板权限受限时，让浏览器提供手动复制入口。
+        window.prompt("复制这两行 CSS", css);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
